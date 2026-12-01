@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浩然玄空飞星排盘</title>
+<meta name="description" content="沈氏玄空飞星排盘：输入坐山度数，出运盘、山星、向星；圆盘标朝向，兼向替卦与出卦差错提示。">
+<style>
+:root{--ink:#1b1a18;--red:#9c3232;--gray:#8d8680;--gray2:#a9a29b;--line:#ded3ce;--line2:#efe8e4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#fff;color:var(--ink)}
+body{font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:26px 14px 40px}
+header{text-align:center}
+.rule{max-width:600px;margin:0 auto 12px;border-top:1px solid var(--line2);position:relative}
+.rule:after{content:"";display:block;border-top:1px solid var(--line);margin-top:3px}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 8px}
+.brand i{display:block;width:60px;height:1px;background:var(--line)}
+.brand b{font-weight:400;font-size:23px;letter-spacing:14px;text-indent:14px;color:var(--red)}
+h1{margin:0;font-weight:400;font-size:38px;letter-spacing:15px;text-indent:15px;line-height:1.15}
+.sub{margin:9px 0 0;font-size:11.5px;color:var(--gray2);letter-spacing:4px;text-indent:4px}
+form{display:flex;justify-content:center;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 2px}
+.fld{display:inline-flex;align-items:baseline;gap:4px}
+.fld i{font-style:normal;font-size:12px;color:var(--gray);letter-spacing:1px}
+input[type=number]{font-family:inherit;font-size:23px;color:var(--ink);background:transparent;border:none;border-bottom:1px solid var(--line);width:104px;text-align:center;padding:2px 4px 4px;outline:none;letter-spacing:1px}
+input[type=number]:focus{border-bottom-color:var(--red)}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input.sm{font-size:16px;width:74px}
+.sep{width:1px;height:18px;background:var(--line2);align-self:center}
+button{font-family:inherit;font-size:13px;letter-spacing:4px;text-indent:4px;color:var(--red);background:none;border:1px solid var(--line);padding:6px 15px;cursor:pointer}
+button:hover{background:#fbf7f5;border-color:var(--red)}
+.chk{font-size:12px;color:var(--gray);letter-spacing:1px;cursor:pointer}
+.chk input{vertical-align:-2px;margin-right:3px}
+.bar{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;color:#3b3733}
+.bar .k{color:var(--gray);font-size:11px;letter-spacing:2px;margin-right:3px}
+.bar .v{font-size:17px;letter-spacing:1px}
+.bar .deg{color:var(--red);font-size:12.5px}
+.bar .s2{color:var(--gray);font-size:11.5px}
+.bar .sep{height:15px}
+.meta{text-align:center;font-size:12px;line-height:1.95;color:#6f6a64;margin:6px 0 0}
+.meta .k{color:var(--gray);letter-spacing:2px;margin-right:5px}
+.meta b{font-weight:400;color:var(--red)}
+.warn{display:block;color:var(--red);font-size:12px;margin-top:2px}
+.disk{margin:4px auto 0;width:100%}
+.disk svg{width:100%;height:auto;display:block}
+.disk text{font-family:"Songti SC","STSong","SimSun",serif}
+.gname{fill:#8d8680;font-size:13px;letter-spacing:1px}
+.dshan{fill:#9c3232;font-size:26px}
+.dxiang{fill:#1b1a18;font-size:26px}
+.dyun{fill:#a9a29b;font-size:11px;letter-spacing:1px}
+.cshan{fill:#9c3232;font-size:30px}
+.cxiang{fill:#1b1a18;font-size:30px}
+.shan24{fill:#6f6a64;font-size:13px}
+.shan24.hot{fill:#9c3232;font-weight:600}
+.shan24.hotx{fill:#1b1a18;font-weight:600}
+.degmin{fill:#8d8680;font-size:11.5px}
+.degmaj{fill:#3b3733;font-size:12px}
+.mkx{fill:#1b1a18;font-size:13px;letter-spacing:2px}
+.legend{text-align:center;font-size:11px;color:var(--gray2);letter-spacing:1px;margin:2px 0 16px;line-height:1.9}
+.judge{text-align:center;font-size:13.5px;line-height:2.05;color:#3b3733}
+.judge .k{color:var(--gray);letter-spacing:2px;margin-right:8px}
+.judge em{font-style:normal;color:var(--red)}
+.foot{text-align:center;font-size:11.5px;color:var(--gray2);line-height:1.95;margin-top:16px}
+.seal{text-align:center;margin-top:20px}
+.seal span{display:inline-block;border:1px solid var(--red);color:var(--red);writing-mode:vertical-rl;padding:5px 4px;font-size:12px;letter-spacing:3px;text-indent:3px;line-height:1.1;opacity:.9}
+.quick{text-align:center;font-size:11.5px;color:var(--gray2);margin-top:10px;letter-spacing:1px}
+.quick a{color:var(--gray);text-decoration:none;border-bottom:1px solid var(--line2);margin:0 5px;cursor:pointer}
+@media (max-width:640px){
+ h1{font-size:27px;letter-spacing:8px;text-indent:8px}
+ .brand b{font-size:17px;letter-spacing:9px;text-indent:9px}
+ .bar{font-size:12px;gap:6px;padding:0 2px}
+ .bar .v{font-size:15px}
+ .meta{font-size:11.5px;padding:0 4px}
+ .judge{font-size:12.5px;padding:0 4px}
+ .foot{font-size:11px;padding:0 8px}
+ .legend{font-size:10.5px;padding:0 6px}
+}
+@media (max-width:430px){
+ form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px 9px;align-items:end;justify-items:stretch;margin:12px 0 2px}
+ form .sep{display:none}
+ .fld{justify-content:center;width:100%}
+ .fld i{font-size:11px}
+ input[type=number]{font-size:17px;width:100%}
+ input.sm{font-size:13px;width:100%}
+ button{padding:5px 10px;letter-spacing:2px;text-indent:2px;font-size:12px}
+ .chk{grid-column:1/-1;text-align:center;font-size:11px;margin-top:2px}
+ .bar{display:block;text-align:center;line-height:1.75}
+ .bar>span{display:block}
+ .bar .sep{display:none}
+ .bar .v{font-size:15px}
+ .bar .deg{font-size:12px}
+ .bar .s2{font-size:11px}
+ .quick{font-size:10.5px}
+ .quick a{margin:0 3px}
+}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <div class="rule"></div>
+  <div class="brand"><i></i><b>浩然</b><i></i></div>
+  <h1>玄空</h1>
+  <p class="sub">飞星排盘 · 沈氏</p>
+</header>
+<form id="f" autocomplete="off" onsubmit="return false">
+  <span class="fld"><input id="deg" type="number" step="0.1" min="0" max="360" value="181.8"><i>度</i></span>
+  <span class="sep"></span>
+  <span class="fld"><input id="year" type="number" min="1900" max="2100" class="sm" value="2026"><i>年</i></span>
+  <span class="fld"><input id="yun" type="number" min="1" max="9" class="sm" placeholder="自动"></span>
+  <button type="button" id="go">起盘</button>
+  <label class="chk"><input id="xiang" type="checkbox">按向输入</label>
+</form>
+<div id="bar" class="bar"></div>
+<div id="meta" class="meta"></div>
+<div id="disk" class="disk"></div>
+<div class="legend">外圈度数 · 二十四山 · 九宫 · 中宫　朱＝山星　墨＝向星　灰＝运星　下划线＝当运星　墨箭指向向首</div>
+<div id="judge" class="judge"></div>
+<div class="foot">坐向以真北计，磁北读数须先加磁偏角；偏离本山中心 4.5°–7.5° 判兼向、起星用替卦。<br>吉凶须合峦头，此盘只列理气格局，不下断语。</div>
+<div class="seal"><span><span>浩</span><span>然</span></span></div>
+<div class="quick">常用：<a data-d="0">子山 0°</a><a data-d="180">午山 180°</a><a data-d="90">卯山 90°</a><a data-d="270">酉山 270°</a><a data-d="45">艮山 45°</a><a data-d="315">乾山 315°</a></div>
+<pre id="test" style="display:none;font-size:11px;color:#666;white-space:pre-wrap"></pre>
+</div>
+<script>
+var S24=["子","癸","丑","艮","寅","甲","卯","乙","辰","巽","巳","丙","午","丁","未","坤","申","庚","酉","辛","戌","乾","亥","壬"];
+var GN={1:"坎",2:"坤",3:"震",4:"巽",5:"中",6:"乾",7:"兑",8:"艮",9:"离"};
+var GF={1:"北",2:"西南",3:"东",4:"东南",6:"西北",7:"西",8:"东北",9:"南"};
+var GS={1:["壬","子","癸"],2:["未","坤","申"],3:["甲","卯","乙"],4:["辰","巽","巳"],6:["戌","乾","亥"],7:["庚","酉","辛"],8:["丑","艮","寅"],9:["丙","午","丁"]};
+var YI=["地","天","人"],GOF={},YL={},g,S,o,p,q,k,t;
+for(g in GS){for(k=0;k<3;k++){S=GS[g][k];GOF[S]=+g;YL[S]=YI[k];}}
+var YANG="乾坤艮巽甲庚丙壬寅申巳亥".split("");
+function isY(s){return YANG.indexOf(s)>=0;}
+var TI={};
+"子癸甲申".split("").forEach(function(s){TI[s]=1;});
+"壬卯乙未坤".split("").forEach(function(s){TI[s]=2;});
+"乾亥辰巽巳戌".split("").forEach(function(s){TI[s]=6;});
+"酉辛丑艮丙".split("").forEach(function(s){TI[s]=7;});
+"寅午庚丁".split("").forEach(function(s){TI[s]=9;});
+var ORDER=[5,6,7,8,9,1,2,3,4];
+var GA={1:0,8:45,3:90,4:135,9:180,2:225,7:270,6:315};
+var YN={1:"一运",2:"二运",3:"三运",4:"四运",5:"五运",6:"六运",7:"七运",8:"八运",9:"九运"};
+var YUANOF={1:"上元",2:"上元",3:"上元",4:"中元",5:"中元",6:"中元",7:"下元",8:"下元",9:"下元"};
+function sameYuan(star,ref){return star===5?ref:GS[star][YI.indexOf(YL[ref])];}
+function fei(start,shun){var a={};for(var i=0;i<9;i++){a[ORDER[i]]=((start-1+(shun?i:-i))%9+9)%9+1;}return a;}
+function listEq(pp,v){var a=[];for(var i=1;i<=9;i++){if(pp[i]===v)a.push(i);}return a;}
+function jianKind(a,b){
+  if(GOF[a]!==GOF[b])return"出卦";
+  if(YL[a]!==YL[b]&&((YL[a]==="天"&&YL[b]==="人")||(YL[a]==="人"&&YL[b]==="天")))return"可兼";
+  return"差错";
+}
+function resolve(d){
+  d=((d%360)+360)%360;
+  var idx=Math.floor(((d+7.5)%360)/15)%24,cen=idx*15;
+  var off=Math.round((((d-cen+180)%360)-180)*100)/100;
+  var kind=Math.abs(off)<=4.5?"下卦":"兼向",jian="",jk="";
+  if(kind==="兼向"){jian=S24[(idx+(off>0?1:23))%24];jk=jianKind(S24[idx],jian);}
+  return{deg:Math.round(d*100)/100,shan:S24[idx],idx:idx,center:cen,offset:off,kind:kind,jian:jian,jianKind:jk,gong:GOF[S24[idx]],yuan:YL[S24[idx]],jianDir:kind==="兼向"?(off>0?"顺时针":"逆时针"):"",jianDeg:Math.round(Math.abs(off)*100)/100};
+}
+function pan(deg,yn){
+  var sh=resolve(deg),xi=resolve((deg+180)%360),base=fei(yn,true);
+  var sg=sh.gong,xg=xi.gong,cs=base[sg],cx=base[xg];
+  var rS=sameYuan(cs,sh.shan),rX=sameYuan(cx,xi.shan);
+  var mode=sh.kind==="兼向"?"替卦":"下卦";
+  var iS=mode==="替卦"?TI[rS]:cs,iX=mode==="替卦"?TI[rX]:cx;
+  var sp=fei(iS,isY(rS)),xp=fei(iX,isY(rX)),tag;
+  if(sp[sg]===yn&&xp[xg]===yn)tag="到山到向（旺山旺向）";
+  else if(sp[xg]===yn&&xp[sg]===yn&&sg!==xg)tag="上山下水（山星到向、向星到坐）";
+  else if(sp[xg]===yn&&xp[xg]===yn&&sg!==xg)tag="双星会向（犯下水）";
+  else if(sp[sg]===yn&&xp[sg]===yn&&sg!==xg)tag="双星会坐（犯上山）";
+  else if(sp[sg]===yn)tag="山星到坐（旺丁）";
+  else if(xp[xg]===yn)tag="向星到向（旺财）";
+  else tag="一般（当运星未到坐向）";
+  return{shan:sh,xiang:xi,yun:yn,yunName:YN[yn],yuan:YUANOF[yn],mode:mode,base:base,sg:sg,xg:xg,cs:cs,cx:cx,refS:rS,refX:rX,inS:iS,inX:iX,shanPan:sp,xiangPan:xp,tag:tag,wuBase:listEq(base,5)[0],wuShan:listEq(sp,5),wuXiang:listEq(xp,5),diyun:ORDER.indexOf(xg)*20,jianOk:[sh,xi].every(function(z){return z.kind!=="兼向"||z.jianKind==="可兼";}),lingFace:xp[xg]===yn};
+}
+function yunOfDate(y,m,d){
+  var ly=(m<2||(m===2&&d<4))?y-1:y;
+  return Math.floor((((ly-1864)%180+180)%180)/20)+1;
+}
+function yunRange(n){var s=1864+(n-1)*20;return s+"–"+(s+19);}
+function pt(r,a){var t=a*Math.PI/180;return[440+r*Math.sin(t),440-r*Math.cos(t)];}
+function n1(x){return(Math.round(x*10)/10).toFixed(1);}
+function svgDisk(p){
+  var R24=348,R8O=288,R8I=115,RDEG=372,RDEGOUT=390;
+  var h='<svg viewBox="0 0 880 880" xmlns="http://www.w3.org/2000/svg">';
+  h+='<circle cx="440" cy="440" r="'+R24+'" fill="none" stroke="#ded3ce"/>';
+  h+='<circle cx="440" cy="440" r="'+RDEGOUT+'" fill="none" stroke="#ded3ce"/>';
+  for(var i=0;i<24;i++){var a1=pt(R8O,i*15-7.5),a2=pt(R24,i*15-7.5);
+    h+='<line x1="'+n1(a1[0])+'" y1="'+n1(a1[1])+'" x2="'+n1(a2[0])+'" y2="'+n1(a2[1])+'" stroke="#efe8e4"/>';}
+  for(var gg in GA){
+    var ang=GA[gg],A=pt(R8O,ang-22.5),B=pt(R8O,ang+22.5),C=pt(R8I,ang+22.5),D=pt(R8I,ang-22.5);
+    var fill=(+gg===p.sg)?"#fdf6f3":((+gg===p.xg)?"#f8f6f2":"#fff");
+    h+='<path d="M '+n1(A[0])+' '+n1(A[1])+' A '+R8O+' '+R8O+' 0 0 1 '+n1(B[0])+' '+n1(B[1])+' L '+n1(C[0])+' '+n1(C[1])+' A '+R8I+' '+R8I+' 0 0 0 '+n1(D[0])+' '+n1(D[1])+' Z" fill="'+fill+'" stroke="#e8ded9"/>';
+  }
+  var e1=pt(R8I+2,p.shan.deg),e2=pt(R8I+2,p.xiang.deg);
+  h+='<line x1="'+n1(e1[0])+'" y1="'+n1(e1[1])+'" x2="'+n1(e2[0])+'" y2="'+n1(e2[1])+'" stroke="#9c3232" stroke-opacity="0.14" stroke-dasharray="3 7"/>';
+  h+='<circle cx="440" cy="440" r="'+R8I+'" fill="#fdfcfa" stroke="#ded3ce"/>';
+  h+='<text class="gname" x="440" y="402" text-anchor="middle">中 5</text>';
+  h+='<text class="cshan" x="412" y="442" text-anchor="middle">'+p.shanPan[5]+'</text>';
+  h+='<text class="cxiang" x="468" y="442" text-anchor="middle">'+p.xiangPan[5]+'</text>';
+  h+='<text class="dyun" x="440" y="476" text-anchor="middle">运 '+p.base[5]+'</text>';
+  for(var g2 in GA){
+    var an=GA[g2],po=pt(202,an),px=po[0],py=po[1],sv=p.shanPan[g2],xv=p.xiangPan[g2];
+    h+='<text class="gname" x="'+n1(px)+'" y="'+n1(py-30)+'" text-anchor="middle">'+GN[g2]+' '+g2+' '+(+g2===5?"":GF[g2])+'</text>';
+    h+='<text class="dshan" x="'+n1(px-21)+'" y="'+n1(py+8)+'" text-anchor="middle">'+sv+'</text>';
+    h+='<text class="dxiang" x="'+n1(px+21)+'" y="'+n1(py+8)+'" text-anchor="middle">'+xv+'</text>';
+    if(sv===p.yun)h+='<line x1="'+n1(px-28)+'" y1="'+n1(py+15)+'" x2="'+n1(px-14)+'" y2="'+n1(py+15)+'" stroke="#9c3232" stroke-opacity="0.6"/>';
+    if(xv===p.yun)h+='<line x1="'+n1(px+14)+'" y1="'+n1(py+15)+'" x2="'+n1(px+28)+'" y2="'+n1(py+15)+'" stroke="#1b1a18" stroke-opacity="0.5"/>';
+    h+='<text class="dyun" x="'+n1(px)+'" y="'+n1(py+38)+'" text-anchor="middle">运 '+p.base[g2]+'</text>';
+  }
+  for(var i2=0;i2<24;i2++){
+    var nm=S24[i2],pz=pt(320,i2*15),cls="shan24"+(nm===p.shan.shan?" hot":(nm===p.xiang.shan?" hotx":""));
+    h+='<text class="'+cls+'" x="'+n1(pz[0])+'" y="'+n1(pz[1]+4)+'" text-anchor="middle">'+nm+'</text>';
+  }
+  for(var k2=0;k2<72;k2++){
+    var dg=k2*5,lg=(k2%3===0),len=(dg%45===0?18:(lg?12:7)),q1=pt(R24,dg),q2=pt(R24+len,dg);
+    h+='<line x1="'+n1(q1[0])+'" y1="'+n1(q1[1])+'" x2="'+n1(q2[0])+'" y2="'+n1(q2[1])+'" stroke="'+(lg?"#c9bcb5":"#e7dcd7")+'"/>';
+  }
+  for(var i3=0;i3<24;i3++){
+    var dg2=i3*15,p3=pt(RDEG,dg2),card=(i3%6===0);
+    h+='<text class="'+(card?"degmaj":"degmin")+'" x="'+n1(p3[0])+'" y="'+n1(p3[1]+4)+'" text-anchor="middle">'+dg2+'°</text>';
+  }
+  var a1=pt(246,p.xiang.deg),a2=pt(R8O-6,p.xiang.deg);
+  h+='<line x1="'+n1(a1[0])+'" y1="'+n1(a1[1])+'" x2="'+n1(a2[0])+'" y2="'+n1(a2[1])+'" stroke="#1b1a18" stroke-width="2.8"/>';
+  var tip=pt(R8O+1,p.xiang.deg),lf=pt(R8O-15,p.xiang.deg-4.8),rt=pt(R8O-15,p.xiang.deg+4.8);
+  h+='<path d="M '+n1(tip[0])+' '+n1(tip[1])+' L '+n1(lf[0])+' '+n1(lf[1])+' L '+n1(rt[0])+' '+n1(rt[1])+'" fill="#1b1a18"/>';
+  var mid=pt(264,p.xiang.deg),tg=Math.PI*p.xiang.deg/180;
+  h+='<text class="mkx" x="'+n1(mid[0]+21*Math.cos(tg))+'" y="'+n1(mid[1]+21*Math.sin(tg)+4)+'" text-anchor="middle" style="paint-order:stroke;stroke:#fff;stroke-width:3.5px">向</text>';
+  return h+'</svg>';
+}
+function chain(kind,ys,ref,ins,isTi){
+  var yy=isY(ref)?"阳":"阴",sd=isY(ref)?"顺飞":"逆飞";
+  if(ys===5)return kind+"星：宫运 5（五黄无卦）→ 按本山"+ref+"（"+yy+"）→ "+ins+" 入中，"+sd;
+  if(isTi)return kind+"星：宫运 "+ys+" → "+GN[ys]+"卦"+ref+"（"+yy+"）→ 起星改用替星 "+ins+"，"+sd;
+  return kind+"星：宫运 "+ys+" → "+GN[ys]+"卦"+ref+"（"+yy+"）→ "+ins+" 入中，"+sd;
+}
+function gongList(a){return a.length?a.map(function(g){return GN[g]+"宫";}).join("、"):"无";}
+function render(p,src){
+  var s=p.shan,x=p.xiang;
+  document.getElementById("bar").innerHTML='<span><span class="k">坐</span><span class="v">'+s.shan+'山</span> <span class="deg">'+(+s.deg).toFixed(2)+'&deg;</span> <span class="s2">'+s.kind+'·'+s.yuan+'龙</span></span><span class="sep"></span><span><span class="k">向</span><span class="v">'+x.shan+'向</span> <span class="s2">偏'+(+x.offset).toFixed(2)+'&deg;</span></span><span class="sep"></span><span><span class="k">运</span><span class="v">'+p.yunName+'</span> <span class="s2">'+p.yuan+'（'+yunRange(p.yun)+'）</span></span>';
+  var m='<div><span class="k">起星</span>'+chain("山",p.cs,p.refS,p.inS,p.mode==="替卦")+'</div><div>'+chain("向",p.cx,p.refX,p.inX,p.mode==="替卦")+'</div><div><span class="k">盘种</span>'+p.mode+'　'+src+'</div>';
+  if(p.mode==="替卦"){
+    var parts=[s,x].filter(function(z){return z.kind==="兼向";}).map(function(z){return z.shan+"兼"+z.jian+"·"+z.jianDir+z.jianDeg.toFixed(2)+"° <b>"+z.jianKind+"</b>";});
+    m+='<div class="warn">兼向　'+parts.join("；")+'　起星以替星入中</div>';
+    if(!p.jianOk)m+='<div class="warn">沈氏谓兼'+[s,x].filter(function(z){return z.kind==="兼向"&&z.jianKind!=="可兼";}).map(function(z){return z.jianKind;}).join("、")+'者主凶，宜避；本盘只列理气，不作吉断</div>';
+    m+='<div class="warn">本运令星到向：'+(p.lingFace?"是":"否")+'（令星挨到向首则可兼，否则宁作内外两向）</div>';
+  }
+  document.getElementById("meta").innerHTML=m;
+  document.getElementById("disk").innerHTML=svgDisk(p);
+  document.getElementById("judge").innerHTML='<div><span class="k">格局</span><em>'+p.tag+'</em></div><div><span class="k">五黄</span>运盘 '+GN[p.wuBase]+'宫　山星 '+gongList(p.wuShan)+'　向星 '+gongList(p.wuXiang)+'</div><div><span class="k">地运</span>'+p.diyun+' 年（向上令星入囚之期）</div>';
+}
+function go(up){
+  var dg=parseFloat(document.getElementById("deg").value);if(isNaN(dg))dg=181.8;
+  if(document.getElementById("xiang").checked)dg=dg+180;
+  var yi=parseInt(document.getElementById("yun").value,10),yy=parseInt(document.getElementById("year").value,10),yn,src;
+  if(yi>=1&&yi<=9){yn=yi;src="手定";}
+  else{yy=yy||new Date().getFullYear();yn=yunOfDate(yy,6,1);src="按年（立春 2/4 近似）";}
+  var p=pan((((dg%360)+360)%360),yn);
+  render(p,src);
+  if(up!==false){var qs="?deg="+(+p.shan.deg).toFixed(1)+((yi>=1&&yi<=9)?"&yun="+yn:"&year="+yy);try{history.replaceState(null,"",qs);}catch(e){}}
+}
+document.getElementById("go").onclick=function(){go();};
+document.getElementById("f").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go();}});
+document.getElementById("xiang").addEventListener("change",function(){go();});
+Array.prototype.forEach.call(document.querySelectorAll(".quick a"),function(a){a.onclick=function(e){e.preventDefault();document.getElementById("deg").value=a.getAttribute("data-d");go();};});
+(function(){
+  var qs=new URLSearchParams(location.search);
+  if(qs.get("deg"))document.getElementById("deg").value=qs.get("deg");
+  if(qs.get("yun"))document.getElementById("yun").value=qs.get("yun");
+  else if(qs.get("year"))document.getElementById("year").value=qs.get("year");
+  if(qs.get("xiang")==="1")document.getElementById("xiang").checked=true;
+  go(false);
+})();
+function selftest(){
+  var pass=0,fail=0,msg=[];
+  function eq(nm,got,want){if(JSON.stringify(got)===JSON.stringify(want))pass++;else{fail++;msg.push("✗ "+nm+"：得 "+JSON.stringify(got)+" 应 "+JSON.stringify(want));}}
+  var GRID=[4,9,2,3,5,7,8,1,6];
+  function cg(nm,deg,yn,sh,xg){var p=pan(deg,yn);eq(nm+" 山",GRID.map(function(g){return p.shanPan[g];}),sh);eq(nm+" 向",GRID.map(function(g){return p.xiangPan[g];}),xg);}
+  cg("八运子山午向",0,8,[3,8,1,2,4,6,7,9,5],[4,8,6,5,3,1,9,7,2]);
+  cg("八运丑山未向",30,8,[3,7,5,4,2,9,8,6,1],[6,1,8,7,5,3,2,9,4]);
+  cg("八运子兼壬 替卦",354,8,[5,1,3,4,6,8,9,2,7],[3,7,5,4,2,9,8,6,1]);
+  cg("八运甲庚兼寅",70,8,[7,2,9,8,6,4,3,1,5],[1,6,8,9,2,4,5,7,3]);
+  cg("七运子山午向",0,7,[4,8,6,5,3,1,9,7,2],[1,6,8,9,2,4,5,7,3]);
+  cg("九运午山子向",180,9,[3,8,1,2,4,6,7,9,5],[6,1,8,7,5,3,2,9,4]);
+  cg("九运壬丙 替卦340",340,9,[1,6,8,9,2,4,5,7,3],[7,2,9,8,6,4,3,1,5]);
+  var W={2:"乾巽 巽乾 巳亥 亥巳 丑未 未丑",8:"乾巽 巽乾 巳亥 亥巳 丑未 未丑",3:"卯酉 酉卯 乙辛 辛乙 辰戌 戌辰",7:"卯酉 酉卯 乙辛 辛乙 辰戌 戌辰",4:"艮坤 坤艮 寅申 申寅 甲庚 庚甲",6:"艮坤 坤艮 寅申 申寅 甲庚 庚甲",1:"",9:"",5:"子午 午子 卯酉 酉卯 乙辛 辛乙 丁癸 癸丁 辰戌 戌辰 丑未 未丑"};
+  for(var y=1;y<=9;y++){var got=[];for(var i=0;i<24;i++){var p=pan(i*15,y);if(p.shanPan[p.sg]===y&&p.xiangPan[p.xg]===y)got.push(p.shan.shan+p.xiang.shan);}eq(y+"运 旺山旺向",got.sort(),W[y]?W[y].split(" ").sort():[]);}
+  var DY={"子午":80,"午子":100,"卯酉":40,"酉卯":140,"乾巽":160,"巽乾":20,"艮坤":120,"坤艮":60,"寅申":120,"申寅":60,"巳亥":20,"亥巳":160,"乙辛":40,"辛乙":140,"丁癸":100,"癸丁":80,"辰戌":20,"戌辰":160,"丑未":120,"未丑":60,"甲庚":40,"庚甲":140,"壬丙":80,"丙壬":100};
+  for(var kk in DY){eq("地运 "+kk,pan(S24.indexOf(kk.charAt(0))*15,8).diyun,DY[kk]);}
+  eq("354 差错",resolve(354).jianKind,"差错");
+  eq("6 可兼",resolve(6).jianKind,"可兼");
+  eq("340 出卦",resolve(340).jianKind,"出卦");
+  eq("70 出卦",resolve(70).jianKind,"出卦");
+  eq("174 差错",resolve(174).jianKind,"差错");
+  eq("186 可兼",resolve(186).jianKind,"可兼");
+  eq("4.5 下卦",resolve(4.5).kind,"下卦");
+  eq("4.6 兼向",resolve(4.6).kind,"兼向");
+  eq("7.6 转癸",resolve(7.6).shan,"癸");
+  var pw=pan(0,1);
+  eq("一运子午 五黄",[listEq(pw.shanPan,5),listEq(pw.xiangPan,5)],[[4],[5]]);
+  var bx=document.getElementById("test");bx.style.display="block";
+  bx.textContent="自检：通过 "+pass+" 项，失败 "+fail+" 项\n"+(msg.join("\n")||"（全部通过）");
+}
+if(location.hash==="#test")document.addEventListener("DOMContentLoaded",selftest);
+</script>
+</body></html>

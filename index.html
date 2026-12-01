@@ -21,7 +21,7 @@ h1{margin:0;font-weight:400;font-size:38px;letter-spacing:15px;text-indent:15px;
 .sub{margin:9px 0 0;font-size:12.5px;color:#7b746d;letter-spacing:4px;text-indent:4px}
 form{display:flex;justify-content:center;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 2px}
 .fld{display:inline-flex;align-items:baseline;gap:4px}
-.fld i{font-style:normal;font-size:12px;color:var(--gray);letter-spacing:1px}
+.fld i{font-style:normal;font-size:13px;color:#5f5852;letter-spacing:1px}
 input[type=number]{font-family:inherit;font-size:23px;color:var(--ink);background:transparent;border:none;border-bottom:1px solid var(--line);width:104px;text-align:center;padding:2px 4px 4px;outline:none;letter-spacing:1px}
 input[type=number]:focus{border-bottom-color:var(--red)}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -32,6 +32,7 @@ button{font-family:inherit;font-size:13px;letter-spacing:4px;text-indent:4px;col
 button:hover{background:#fbf7f5;border-color:var(--red)}
 .chk{font-size:12px;color:var(--gray);letter-spacing:1px;cursor:pointer}
 .chk input{vertical-align:-2px;margin-right:3px}
+.hint{text-align:center;font-size:12px;color:#6b645e;letter-spacing:1px;margin-top:10px}
 .bar{display:flex;justify-content:center;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;color:#3b3733}
 .bar .k{color:#5f5852;font-size:12px;letter-spacing:2px;margin-right:3px}
 .bar .v{font-size:17px;letter-spacing:1px}
@@ -105,13 +106,13 @@ button:hover{background:#fbf7f5;border-color:var(--red)}
   <p class="sub">飞星排盘 · 沈氏</p>
 </header>
 <form id="f" autocomplete="off" onsubmit="return false">
-  <span class="fld"><input id="deg" type="number" step="0.1" min="0" max="360" value="181.8"><i>度</i></span>
+  <span class="fld"><i>向</i><input id="deg" type="number" step="0.1" min="0" max="360" value="180"><i>度</i></span>
   <span class="sep"></span>
   <span class="fld"><input id="year" type="number" min="1900" max="2100" class="sm" value="2026"><i>年</i></span>
   <span class="fld"><input id="yun" type="number" min="1" max="9" class="sm" placeholder="自动"></span>
   <button type="button" id="go">起盘</button>
-  <label class="chk"><input id="xiang" type="checkbox">按向输入</label>
 </form>
+<div class="hint">填向首度数，坐山＝向首＋180° 自动换算</div>
 <div id="bar" class="bar"></div>
 <div id="meta" class="meta"></div>
 <div id="disk" class="disk"></div>
@@ -119,7 +120,7 @@ button:hover{background:#fbf7f5;border-color:var(--red)}
 <div id="judge" class="judge"></div>
 <div class="foot">坐向以真北计，磁北读数须先加磁偏角；偏离本山中心 4.5°–7.5° 判兼向、起星用替卦。<br>吉凶须合峦头，此盘只列理气格局，不下断语。</div>
 <div class="seal"><span><span>浩</span><span>然</span></span></div>
-<div class="quick">常用：<a data-d="0">子山 0°</a><a data-d="180">午山 180°</a><a data-d="90">卯山 90°</a><a data-d="270">酉山 270°</a><a data-d="45">艮山 45°</a><a data-d="315">乾山 315°</a></div>
+<div class="quick">常用：<a data-d="180">子山午向</a><a data-d="0">午山子向</a><a data-d="270">卯山酉向</a><a data-d="90">酉山卯向</a><a data-d="225">艮山坤向</a><a data-d="135">乾山巽向</a></div>
 <pre id="test" style="display:none;font-size:11px;color:#666;white-space:pre-wrap"></pre>
 </div>
 <script>
@@ -250,25 +251,25 @@ function render(p,src){
   document.getElementById("judge").innerHTML='<div><span class="k">格局</span><em>'+p.tag+'</em></div><div><span class="k">五黄</span>运盘 '+GN[p.wuBase]+'宫　山星 '+gongList(p.wuShan)+'　向星 '+gongList(p.wuXiang)+'</div><div><span class="k">地运</span>'+p.diyun+' 年（向上令星入囚之期）</div>';
 }
 function go(up){
-  var dg=parseFloat(document.getElementById("deg").value);if(isNaN(dg))dg=181.8;
-  if(document.getElementById("xiang").checked)dg=dg+180;
+  var dg=parseFloat(document.getElementById("deg").value);if(isNaN(dg))dg=180;
+  dg=(((dg%360)+360)%360);
+  var sd=((dg+180)%360+360)%360;
   var yi=parseInt(document.getElementById("yun").value,10),yy=parseInt(document.getElementById("year").value,10),yn,src;
   if(yi>=1&&yi<=9){yn=yi;src="手定";}
   else{yy=yy||new Date().getFullYear();yn=yunOfDate(yy,6,1);src="按年（立春 2/4 近似）";}
-  var p=pan((((dg%360)+360)%360),yn);
+  var p=pan(sd,yn);
   render(p,src);
-  if(up!==false){var qs="?deg="+(+p.shan.deg).toFixed(1)+((yi>=1&&yi<=9)?"&yun="+yn:"&year="+yy);try{history.replaceState(null,"",qs);}catch(e){}}
+  if(up!==false){var qs="?xiang="+dg.toFixed(1)+((yi>=1&&yi<=9)?"&yun="+yn:"&year="+yy);try{history.replaceState(null,"",qs);}catch(e){}}
 }
 document.getElementById("go").onclick=function(){go();};
 document.getElementById("f").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();go();}});
-document.getElementById("xiang").addEventListener("change",function(){go();});
 Array.prototype.forEach.call(document.querySelectorAll(".quick a"),function(a){a.onclick=function(e){e.preventDefault();document.getElementById("deg").value=a.getAttribute("data-d");go();};});
 (function(){
   var qs=new URLSearchParams(location.search);
-  if(qs.get("deg"))document.getElementById("deg").value=qs.get("deg");
+  var xq=qs.get("xiang")||qs.get("deg");
+  if(xq)document.getElementById("deg").value=xq;
   if(qs.get("yun"))document.getElementById("yun").value=qs.get("yun");
   else if(qs.get("year"))document.getElementById("year").value=qs.get("year");
-  if(qs.get("xiang")==="1")document.getElementById("xiang").checked=true;
   go(false);
 })();
 function selftest(){
